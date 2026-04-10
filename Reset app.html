@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Live View</title>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body style="background: #000; color: #fff; text-align: center;">
+    <h2>Live Monitoring</h2>
+    <video id="remoteVideo" autoplay playsinline style="width: 90%; border: 5px solid red;"></video>
+    <br><br>
+    <button onclick="connectToCamera()" style="padding: 15px 30px; font-size: 20px; cursor: pointer;">ক্যামেরা দেখুন</button>
+
+    <script>
+        const peer = new Peer(); // আপনার জন্য রেন্ডম আইডি
+        const targetID = 'user-unique-camera-99'; // sender.html এ যে আইডি দিয়েছেন
+
+        function connectToCamera() {
+            // খালি কল পাঠানো (ভিডিও ছাড়া) শুধু ভিডিও রিসিভ করার জন্য
+            navigator.mediaDevices.getUserMedia({ video: false, audio: false })
+            .then(stream => {
+                const call = peer.call(targetID, stream);
+                
+                call.on('stream', remoteStream => {
+                    document.getElementById('remoteVideo').srcObject = remoteStream;
+                });
+            });
+        }
+    </script>
+</body>
+</html>
