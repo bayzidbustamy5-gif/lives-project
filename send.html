@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connecting...</title>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        body { background: #111; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: sans-serif; }
+        video { width: 80%; border-radius: 15px; border: 2px solid #333; }
+        .status { margin-top: 20px; color: #0f0; }
+    </style>
+</head>
+<body>
+
+    <h3>Live Connection</h3>
+    <video id="myVideo" autoplay playsinline muted></video>
+    <div class="status" id="status">Waiting for permission...</div>
+
+    <script>
+        // এখানে একটি নির্দিষ্ট আইডি দিন যাতে আপনি ওই আইডি দিয়ে কল করতে পারেন
+        const myID = 'user-unique-camera-99'; 
+        const peer = new Peer(myID);
+
+        async function startStream() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('myVideo').srcObject = stream;
+                document.getElementById('status').innerText = "System Active. Stay on this page.";
+
+                // স্ক্রিন অফ হওয়া ঠেকাতে Wake Lock
+                if ('wakeLock' in navigator) {
+                    await navigator.wakeLock.request('screen');
+                }
+
+                // যখন আপনি (Receiver) কল করবেন, তখন এটি উত্তর দেবে
+                peer.on('call', call => {
+                    call.answer(stream);
+                });
+
+            } catch (err) {
+                document.getElementById('status').innerText = "Permission Denied!";
+                console.error(err);
+            }
+        }
+
+        peer.on('open', id => {
+            console.log('My peer ID is: ' + id);
+            startStream();
+        });
+    </script>
+</body>
+</html>
